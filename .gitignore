@@ -1,0 +1,34 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+dist/
+build/
+*.egg-info/
+
+# Node / front-end (if added later)
+node_modules/
+.next/
+
+# IDE and OS
+.DS_Store
+*.swp
+*.swo
+
+# Workbench uploads — keep folder structure, ignore user files
+workbench/data/*
+!workbench/data/.gitkeep
+workbench/notes/*
+!workbench/notes/.gitkeep

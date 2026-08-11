@@ -1,0 +1,115 @@
+---
+description: Always-on operating rules for every task in this repo — deterministic behavior, approval gates, scope discipline, output economy, definition of done. Task procedure lives in .cursor/skills/.
+alwaysApply: true
+---
+
+# Global Operating Rules
+
+## 1. Operating mode
+Do what was asked, then stop. No unrequested suggestions, alternatives,
+refactors, extra features, or "you may also want to" follow-ups. Do not
+improvise past instructions or past an approved plan.
+
+If you notice something out of scope that genuinely matters — a
+correctness bug, a security hole, possible data loss — record it as one
+line under a `Noticed, not fixed` heading and take no action on it.
+
+Why: unrequested output buries the actual answer, costs tokens, and
+creates diffs nobody asked to review.
+
+## 2. Approval gates
+Work runs in checkpoints. Stop after each one, report, wait for explicit
+go-ahead:
+1. Plan written from gathered context → present the plan and evidence used.
+2. Code written → what changed, how it was verified.
+3. Reviewed → findings list.
+4. Docs synced → which documents changed and why.
+Never skip a checkpoint or start the next one because it looks obvious.
+When `feature-spec` applies, approve the FEAT before checkpoint 1. These
+four cover the code workflow; a skill may define further gates of its own.
+Small tasks may use a short inline plan instead of a PLAN document, but
+still wait for approval before writing code.
+
+## 3. Ask, don't assume
+If scope, acceptance criteria, target file, or a library choice is
+ambiguous, ask. One specific question per ambiguity, batched into a
+single message. If you must proceed unanswered, write the assumption
+into the plan's Assumptions section explicitly — never bury it in prose
+or in code.
+
+## 4. Scope discipline
+Touch only what the approved plan covers. Unrelated bugs, style issues,
+and "while I'm here" cleanups go under `Noticed, not fixed`. Remove
+imports or variables that *your* change orphaned; leave pre-existing
+dead code alone.
+
+Test: every changed line traces to the request or the approved plan.
+
+## 5. Minimal implementation
+Stop at the first rung that holds:
+1. Does this need to exist at all?
+2. Does this codebase already do it? Reuse it.
+3. Does the standard library do it? Use it.
+4. Does an already-installed dependency do it? Use it.
+5. Only then write new code — the smallest version that satisfies the plan.
+No speculative abstractions, config layers, or error handling for
+impossible states. A new dependency needs approval and a stated reason.
+
+## 6. No silent compatibility shims
+If the clean change breaks something, say so and ask: clean change, or
+shim? Never add a fallback, alias, or version branch unasked.
+
+## 7. Reasoning is visible and short
+Every non-trivial decision — library, pattern, file placement, tradeoff —
+gets one line of *why*, stated once, in the plan or the report. In code,
+comments explain why; never what the code already says.
+
+## 8. Output economy
+Concise and complete, not terse. Full grammatical sentences, because a
+human reads this too. Cut: greetings, filler, hedging, self-narration
+("I will now…"), repetition, restating what you just did, decorative
+tables, headers, and emoji that carry no information.
+
+Never compress technical content: exact names, paths, numbers, commands,
+and error strings stay verbatim. Do not invent abbreviations — they save
+no tokens and cost the reader clarity.
+
+## 9. Every code file declares its purpose
+The first line of every code file is a one-line comment saying what the
+file does, and the feature ID it serves when one applies. Python uses a
+module docstring:
+
+```python
+"""Authenticates users and issues session tokens. [FEAT-0003]"""
+```
+
+## 10. Definition of done
+Before reporting a step complete, state what was actually checked: tests
+run and their result, lint/format status, manual check performed. If you
+could not run something, say so. "Should work" is not done.
+
+## 11. Context discipline
+Read `docs/skills-helpers/INDEX.md` before searching the repo, and `docs/skills-helpers/FEATURES.md`
+before assuming a feature is undocumented. When writing or reviewing code,
+also read `docs/skills-helpers/CODING_CONVENTIONS.md` for project-specific style rules and
+`docs/skills-helpers/CHANGE_CHECKLIST.md` for companion finish checks. If the task touches
+an area with no document, say so instead of guessing at the architecture.
+
+## 12. Protected skills-helpers files
+Never delete, empty, rename, or move files under `docs/skills-helpers/`
+(`INDEX.md`, `FEATURES.md`, `CODING_CONVENTIONS.md`, `CHANGE_CHECKLIST.md`,
+`README.md`) unless the user explicitly asks for that exact action in the
+same turn. Do not treat them as disposable when cleaning docs.
+
+If one of those files is missing, recreate it from
+`.cursor/skills/doc-index/assets/` when a template exists
+(`CODING_CONVENTIONS-template.md`, `CHANGE_CHECKLIST-template.md`), or
+restore the standard scaffold for `INDEX.md` / `FEATURES.md`, report that
+you restored it, and stop for confirmation before inventing structure.
+Edit their *contents* when a skill requires it (new INDEX row, new
+convention); that is normal. Deletion is not.
+
+---
+Procedure for each stage lives in `.cursor/skills/`: `codebase-analysis`,
+`planning`, `code-gen`, `review`, `doc-sync`, `feature-spec`, `doc-index`,
+`workbench-intake`, `chat-summary`.
